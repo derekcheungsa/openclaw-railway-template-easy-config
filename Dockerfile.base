@@ -6,7 +6,11 @@
 ARG OPENCLAW_IMAGE=ghcr.io/openclaw/openclaw:2026.9.5-slim
 FROM ${OPENCLAW_IMAGE} AS openclaw-source
 
-FROM node:24-bookworm
+# Slim runtime: node:24-bookworm (full) adds ~0.9 GB of compilers and -dev
+# headers that nothing here uses at runtime. Keeping the final image well under
+# Railway's 4 GB Trial/Free image limit is what lets those deployers succeed.
+# Same Node 24 ABI as the full image, so openclaw's native modules still load.
+FROM node:24-bookworm-slim
 ENV NODE_ENV=production
 
 RUN apt-get update \
@@ -16,6 +20,10 @@ RUN apt-get update \
     procps \
     file \
     git \
+    openssh-client \
+    unzip \
+    xz-utils \
+    wget \
     python3 \
     python3-venv \
     python3-pip \
